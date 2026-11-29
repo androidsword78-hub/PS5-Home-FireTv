@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'tv.dumbtv.home'
+    compileSdk 34
+
+    defaultConfig {
+        // Même nom de paquet que l'accueil dumbtv : le reste de dumbtv
+        // (restore.sh, verify.sh, liste blanche) continue de fonctionner.
+        applicationId 'tv.dumbtv.home'
+        minSdk 25
+        targetSdk 30
+        versionCode 100
+        versionName '1.0-ps5'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../keystore/release.jks')
+            storePassword 'ps5home'
+            keyAlias 'ps5home'
+            keyPassword 'ps5home'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        encoding 'UTF-8'
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

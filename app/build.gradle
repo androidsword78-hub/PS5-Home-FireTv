@@ -12,8 +12,8 @@ android {
         applicationId 'tv.dumbtv.home'
         minSdk 25
         targetSdk 30
-        versionCode 100
-        versionName '1.0-ps5'
+        versionCode 200
+        versionName '2.0-neon'
     }
 
     signingConfigs {
@@ -42,4 +42,8 @@ android {
         abortOnError false
         checkReleaseBuilds false
     }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
 }

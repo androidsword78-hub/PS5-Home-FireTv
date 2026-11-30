@@ -24,9 +24,9 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Renommer l'APK
-        run: cp app/build/outputs/apk/release/app-release.apk ps5home.apk
+        run: cp app/build/outputs/apk/release/app-release.apk neonhome.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ps5home-apk
-          path: ps5home.apk
+          name: neonhome-apk
+          path: neonhome.apk

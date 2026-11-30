@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07071a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Neon Home</title>
+<style>
+  :root {
+    --bg: #07071a; --card: rgba(255,255,255,.07); --line: rgba(255,255,255,.12);
+    --txt: #fff; --dim: rgba(255,255,255,.62); --a1: #7c3aed; --a2: #22d3ee; --ok: #34f5c5;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,58,237,.35), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(34,211,238,.22), transparent 60%), var(--bg);
+    background-attachment: fixed; }
+  header { display: flex; align-items: center; gap: 10px; padding: 16px 18px 6px;
+    padding-top: calc(16px + env(safe-area-inset-top)); }
+  .logo { width: 34px; height: 34px; border-radius: 50%;
+    background: conic-gradient(from 0deg, #7c3aed, #22d3ee, #34f5c5, #f472b6, #7c3aed);
+    box-shadow: 0 0 18px rgba(124,58,237,.7); animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  header h1 { font-size: 19px; margin: 0; font-weight: 650; letter-spacing: .3px; }
+  header .st { font-size: 12px; color: var(--dim); }
+  main { padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
+  section { display: none; animation: fade .25s ease; }
+  section.on { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); margin-bottom: 14px; }
+  .k { font-size: 11px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; margin: 0 0 10px; }
+  button { font: inherit; color: var(--txt); background: rgba(255,255,255,.08); border: 1px solid var(--line);
+    border-radius: 16px; padding: 12px; cursor: pointer; transition: transform .08s, background .2s; }
+  button:active { transform: scale(.95); background: rgba(124,58,237,.45); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pad { position: relative; width: 250px; height: 250px; margin: 6px auto 4px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.12), rgba(255,255,255,.04));
+    border: 1px solid var(--line); box-shadow: inset 0 0 40px rgba(124,58,237,.25); }
+  .pad button { position: absolute; width: 70px; height: 70px; border-radius: 50%; font-size: 22px;
+    background: transparent; border: none; }
+  .pad .u { top: 6px; left: 90px; } .pad .d { bottom: 6px; left: 90px; }
+  .pad .l { left: 6px; top: 90px; } .pad .r { right: 6px; top: 90px; }
+  .pad .ok { left: 75px; top: 75px; width: 100px; height: 100px; font-size: 18px; font-weight: 700;
+    background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 0 26px rgba(124,58,237,.6); }
+  .note { font-size: 12px; color: var(--dim); text-align: center; margin: 8px 0 0; }
+  .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px;
+    border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .app img { width: 52px; height: 52px; border-radius: 14px; object-fit: contain; }
+  .app span { font-size: 11px; text-align: center; color: var(--dim); line-height: 1.2;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat { display: flex; flex-direction: column; gap: 8px; min-height: 40vh; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 18px; line-height: 1.4; font-size: 15px;
+    white-space: pre-wrap; animation: fade .25s ease; }
+  .me { align-self: flex-end; background: linear-gradient(135deg, #6d28d9, #7c3aed); border-bottom-right-radius: 6px; }
+  .ai { align-self: flex-start; background: rgba(255,255,255,.09); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .typing { opacity: .7; font-style: italic; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+  .chips button { white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; }
+  .ask { position: fixed; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom)); padding: 10px 14px;
+    display: none; gap: 8px; background: linear-gradient(transparent, var(--bg) 30%); }
+  .ask.on { display: flex; }
+  input { font: inherit; font-size: 16px; color: var(--txt); width: 100%; padding: 13px 16px; border-radius: 16px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.07); outline: none; }
+  input:focus { border-color: var(--a2); }
+  .send { background: linear-gradient(135deg, var(--a1), var(--a2)); border: none; padding: 0 18px; font-weight: 700; }
+  label { display: block; font-size: 13px; color: var(--dim); margin: 12px 0 6px; }
+  .save { width: 100%; margin-top: 16px; background: linear-gradient(135deg, var(--a1), var(--a2)); border: none; font-weight: 700; }
+  a { color: var(--a2); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around;
+    padding: 8px 6px calc(10px + env(safe-area-inset-bottom)); background: rgba(7,7,26,.88);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  nav button { background: none; border: none; display: flex; flex-direction: column; align-items: center;
+    gap: 2px; font-size: 11px; color: var(--dim); padding: 6px 10px; }
+  nav button b { font-size: 21px; font-weight: 400; }
+  nav button.on { color: #fff; }
+  nav button.on b { filter: drop-shadow(0 0 8px rgba(34,211,238,.9)); }
+  .toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%);
+    background: rgba(20,20,48,.95); border: 1px solid var(--line); padding: 10px 16px; border-radius: 14px;
+    font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; max-width: 90%; }
+  .toast.on { opacity: 1; }
+  .login { max-width: 360px; margin: 14vh auto 0; text-align: center; }
+  .login input { text-align: center; font-size: 28px; letter-spacing: 8px; margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div id="login" class="login" style="display:none">
+  <div class="logo" style="margin:0 auto 16px;width:64px;height:64px"></div>
+  <h2 style="margin:0 0 6px">Neon Home</h2>
+  <p style="color:var(--dim);margin:0">Entre le code affiché sur la télé<br>(Réglages → Connecter mon téléphone)</p>
+  <input id="code" inputmode="numeric" maxlength="6" placeholder="••••••">
+  <button class="save" onclick="login()">Se connecter</button>
+</div>
+
+<div id="app" style="display:none">
+<header>
+  <div class="logo"></div>
+  <div><h1>Neon Home</h1><div class="st" id="status">Connexion…</div></div>
+</header>
+
+<main>
+  <section id="tv" class="on">
+    <div class="card">
+      <div class="pad">
+        <button class="u" onclick="key('up')">▲</button>
+        <button class="l" onclick="key('left')">◀</button>
+        <button class="ok" onclick="key('ok')">OK</button>
+        <button class="r" onclick="key('right')">▶</button>
+        <button class="d" onclick="key('down')">▼</button>
+      </div>
+      <p class="note">Les flèches pilotent l'écran d'accueil et ses menus.</p>
+    </div>
+    <div class="card">
+      <div class="grid3">
+        <button onclick="key('back')">↩︎ Retour</button>
+        <button onclick="key('home')">⌂ Accueil</button>
+        <button onclick="key('menu')">☰ Options</button>
+        <button onclick="key('prev')">⏮</button>
+        <button onclick="key('playpause')">⏯</button>
+        <button onclick="key('next')">⏭</button>
+        <button onclick="key('voldown')">🔉 −</button>
+        <button onclick="post('/api/resume',{}).then(r=>toast(r.ok?'Reprise de la lecture':'Rien à reprendre'))">▶️ Reprendre</button>
+        <button onclick="key('volup')">🔊 +</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="k">Raccourcis</p>
+      <div class="grid3">
+        <button onclick="post('/api/decor',{}).then(r=>toast('Décor : '+r.decor))">🎨 Décor</button>
+        <button onclick="post('/api/wifi',{}).then(()=>toast('QR Wi-Fi affiché sur la télé'))">📶 Wi-Fi</button>
+        <button onclick="show('ai')">✦ Assistant</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="apps">
+    <p class="k">Favoris</p>
+    <div class="apps" id="favs"></div>
+    <p class="k" style="margin-top:20px">Toutes les applis</p>
+    <div class="apps" id="all"></div>
+  </section>
+
+  <section id="ai">
+    <div class="chips" id="chips"></div>
+    <div class="chat" id="chat">
+      <div class="msg ai">Salut ! Pose-moi une question ou demande-moi d'ouvrir une appli sur la télé.
+Astuce : appuie sur le micro de ton clavier pour dicter.</div>
+    </div>
+  </section>
+
+  <section id="set">
+    <div class="card">
+      <p class="k">Intelligence artificielle</p>
+      <label>Clé API Gemini <span id="keystate"></span></label>
+      <input id="key" type="password" autocomplete="off" placeholder="Colle ta clé ici">
+      <p class="note" style="text-align:left">Crée une clé gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>, puis colle-la ici.</p>
+      <label>Modèle</label>
+      <input id="model" autocomplete="off" placeholder="gemini-3.8-flash">
+    </div>
+    <div class="card">
+      <p class="k">Météo</p>
+      <label>Ville</label>
+      <input id="city" autocomplete="off" placeholder="Paris">
+    </div>
+    <div class="card">
+      <p class="k">Wi-Fi invités</p>
+      <label>Nom du réseau (SSID)</label>
+      <input id="ssid" autocomplete="off" placeholder="MaBox-Invites">
+      <label>Mot de passe <span id="passstate"></span></label>
+      <input id="wifipass" type="password" autocomplete="off" placeholder="Laisse vide pour ne pas changer">
+    </div>
+    <button class="save" onclick="saveSettings()">Enregistrer</button>
+    <button style="width:100%;margin-top:10px" onclick="post('/api/reset',{}).then(()=>toast('Conversation effacée'))">Effacer la conversation de l'assistant</button>
+  </section>
+</main>
+
+<div class="ask" id="ask">
+  <input id="q" placeholder="Demande à l'assistant…" enterkeyhint="send" autocomplete="off">
+  <button class="send" onclick="ask()">➤</button>
+</div>
+
+<nav>
+  <button class="on" data-s="tv" onclick="show('tv')"><b>⌖</b>Télé</button>
+  <button data-s="apps" onclick="show('apps')"><b>▦</b>Applis</button>
+  <button data-s="ai" onclick="show('ai')"><b>✦</b>Assistant</button>
+  <button data-s="set" onclick="show('set')"><b>⚙</b>Réglages</button>
+</nav>
+</div>
+
+<script>
+const SUGG = ["Ouvre YouTube", "Météo de demain", "Recommande-moi un film", "Décor suivant", "Wi-Fi invités", "Raconte-moi une blague"];
+let token = new URLSearchParams(location.search).get('t') || localStorage.getItem('neon_t') || '';
+if (new URLSearchParams(location.search).get('t')) {
+  localStorage.setItem('neon_t', token);
+  history.replaceState(null, '', location.pathname);
+}
+const $ = id => document.getElementById(id);
+
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+function buzz() { if (navigator.vibrate) navigator.vibrate(12); }
+
+async function api(path, opt = {}) {
+  opt.headers = Object.assign({'X-Token': token, 'Content-Type': 'application/json'}, opt.headers || {});
+  const r = await fetch(path, opt);
+  if (r.status === 401) { showLogin(); throw new Error('auth'); }
+  return r.json();
+}
+const post = (p, b) => api(p, {method: 'POST', body: JSON.stringify(b)});
+
+function showLogin() { $('app').style.display = 'none'; $('login').style.display = 'block'; }
+function login() { token = $('code').value.trim(); localStorage.setItem('neon_t', token); init(); }
+
+function show(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.s === id));
+  $('ask').classList.toggle('on', id === 'ai');
+  if (id === 'ai') setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50);
+  if (id === 'set') loadSettings();
+}
+
+function key(k) {
+  buzz();
+  post('/api/key', {k}).then(r => {
+    if (!r.ok) toast(['up','down','left','right','ok','menu'].includes(k)
+      ? "Les flèches marchent sur l'écran d'accueil" : 'Action impossible ici');
+  }).catch(() => {});
+}
+
+function appTile(a) {
+  const d = document.createElement('div'); d.className = 'app';
+  d.innerHTML = '<img loading="lazy" src="/api/icon?p=' + encodeURIComponent(a.p) + '&t=' + token + '"><span></span>';
+  d.querySelector('span').textContent = a.l;
+  d.onclick = () => { buzz(); post('/api/launch', {p: a.p}).then(r => toast(r.ok ? 'Ouverture de ' + a.l : 'Impossible')); };
+  return d;
+}
+
+async function init() {
+  try {
+    const s = await api('/api/state');
+    $('login').style.display = 'none'; $('app').style.display = 'block';
+    $('status').textContent = (s.weather ? s.weather + ' · ' : '') + 'Décor : ' + s.decor;
+    const byP = {}; s.apps.forEach(a => byP[a.p] = a);
+    $('favs').innerHTML = ''; $('all').innerHTML = '';
+    s.favs.forEach(p => byP[p] && $('favs').appendChild(appTile(byP[p])));
+    s.apps.forEach(a => $('all').appendChild(appTile(a)));
+    if (!s.gemini) $('status').textContent += " · ajoute ta clé Gemini dans Réglages";
+  } catch (e) {
+    if (e.message !== 'auth') $('status').textContent = 'Télé injoignable';
+    if (!token) showLogin();
+  }
+}
+
+function bubble(text, cls) {
+  const m = document.createElement('div'); m.className = 'msg ' + cls; m.textContent = text;
+  $('chat').appendChild(m); window.scrollTo(0, document.body.scrollHeight); return m;
+}
+let busy = false;
+async function ask(q) {
+  q = (q || $('q').value).trim(); if (!q || busy) return;
+  busy = true; $('q').value = ''; bubble(q, 'me');
+  const t = bubble('Réflexion…', 'ai typing');
+  try { const r = await post('/api/ask', {q}); t.classList.remove('typing'); t.textContent = r.reply; }
+  catch (e) { t.textContent = "Je n'arrive pas à joindre la télé."; }
+  busy = false; window.scrollTo(0, document.body.scrollHeight);
+}
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+SUGG.forEach(s => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => ask(s); $('chips').appendChild(b); });
+
+async function loadSettings() {
+  try {
+    const s = await api('/api/settings');
+    $('keystate').textContent = s.hasKey ? '· ✅ enregistrée' : '· ❌ manquante';
+    $('model').value = s.model || ''; $('city').value = s.city || ''; $('ssid').value = s.ssid || '';
+    $('passstate').textContent = s.hasWifiPass ? '· enregistré' : '';
+    $('key').value = ''; $('wifipass').value = '';
+  } catch (e) {}
+}
+async function saveSettings() {
+  const b = {model: $('model').value, city: $('city').value, ssid: $('ssid').value};
+  if ($('key').value.trim()) b.key = $('key').value.trim();
+  if ($('wifipass').value) b.wifipass = $('wifipass').value;
+  toast('Enregistrement…');
+  try { const r = await post('/api/settings', b); toast(r.message || 'Enregistré'); loadSettings(); init(); }
+  catch (e) { toast('Erreur'); }
+}
+
+if (token) init(); else showLogin();
+</script>
+</body>
+</html>
